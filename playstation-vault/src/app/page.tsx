@@ -224,7 +224,7 @@ function useController(){
    function select(el?:HTMLElement|null){if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})}
    if(direction==='back'){
     if(overlay){overlay.querySelector<HTMLElement>('[aria-label="Close"],[aria-label="Close settings"]')?.click();return}
-    const back=root.querySelector<HTMLAnchorElement>('.detailPage .backlink');if(back)back.click();else select(root.querySelector('.vaultNav [aria-current]'));return
+    const back=root.querySelector<HTMLAnchorElement>('.detailPage .backlink');if(back)back.click();else select(root.querySelector<HTMLAnchorElement>('.vaultNav [aria-current]'));return
    }
    if(direction==='prev'||direction==='next'){
     if(overlay)return;const tabs=Array.from(root.querySelectorAll<HTMLAnchorElement>('.vaultNav a'));const i=tabs.findIndex(t=>t.hasAttribute('aria-current'));const next=tabs[(i+(direction==='prev'?-1:1)+tabs.length)%tabs.length];if(next){select(next);next.click()}return
