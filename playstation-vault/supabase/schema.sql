@@ -1,0 +1,21 @@
+-- Run this entire script in Supabase → SQL Editor.
+create extension if not exists pgcrypto;
+create table if not exists public.games (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 160),
+  platform text not null default 'PS5' check (platform in ('PS5','PS4','PS VR2','PS VR')),
+  genre text not null default 'Uncategorised',
+  status text not null default 'Backlog' check (status in ('Backlog','Playing','Completed','On Hold','Wishlist')),
+  hours numeric(8,1) not null default 0 check (hours >= 0),
+  rating numeric(3,1) check (rating is null or (rating >= 0 and rating <= 10)),
+  cover text,
+  notes text,
+  created_at timestamptz not null default now()
+);
+alter table public.games enable row level security;
+create policy "Users can read own games" on public.games for select using (auth.uid() = user_id);
+create policy "Users can add own games" on public.games for insert with check (auth.uid() = user_id);
+create policy "Users can update own games" on public.games for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Users can delete own games" on public.games for delete using (auth.uid() = user_id);
+create index if not exists games_user_created_idx on public.games(user_id, created_at desc);
