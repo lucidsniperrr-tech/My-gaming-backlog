@@ -19,3 +19,6 @@ create policy "Users can add own games" on public.games for insert with check (a
 create policy "Users can update own games" on public.games for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "Users can delete own games" on public.games for delete using (auth.uid() = user_id);
 create index if not exists games_user_created_idx on public.games(user_id, created_at desc);
+
+-- Table privileges allow API operations. The policies above restrict them to the owner.
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.games TO authenticated;
