@@ -22,3 +22,6 @@ create index if not exists games_user_created_idx on public.games(user_id, creat
 
 -- Table privileges allow API operations. The policies above restrict them to the owner.
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.games TO authenticated;
+
+-- Session history and personal tracking, protected by the game owner policies.
+ALTER TABLE public.games ADD COLUMN IF NOT EXISTS tracker jsonb NOT NULL DEFAULT '{}'::jsonb;
