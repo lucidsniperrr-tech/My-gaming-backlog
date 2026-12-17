@@ -25,3 +25,17 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.games TO authenticated;
 
 -- Session history and personal tracking, protected by the game owner policies.
 ALTER TABLE public.games ADD COLUMN IF NOT EXISTS tracker jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+-- Private per-user display settings.
+create table public.vault_preferences (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ gamertag text not null default '' check (char_length(gamertag)<=24),
+ avatar text not null default '' check (char_length(avatar)<=120000 and (avatar='' or avatar like 'data:image/jpeg;base64,%')),
+ theme text not null default 'Aurora' check (theme in ('Aurora','Ocean','Nebula','Ember','OLED')),
+ motion boolean not null default true
+);
+alter table public.vault_preferences enable row level security;
+revoke all on public.vault_preferences from anon, authenticated;
+grant select, insert, update on public.vault_preferences to authenticated;
+create policy vault_preferences_owner on public.vault_preferences for all to authenticated
+ using (auth.uid()=user_id) with check (auth.uid()=user_id);
